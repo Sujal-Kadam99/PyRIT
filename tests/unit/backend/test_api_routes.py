@@ -5,6 +5,7 @@
 Tests for backend API routes.
 """
 
+import inspect
 import json
 import os
 import tempfile
@@ -52,6 +53,7 @@ from pyrit.backend.models.scores import ApplyChatScorerResponse
 from pyrit.backend.models.targets import TargetTypeResponse
 from pyrit.backend.routes import version as version_routes
 from pyrit.backend.routes.common import parse_label_query_params, saved_entry_owner_from_request
+from pyrit.backend.routes.labels import get_label_options
 from pyrit.backend.routes.scores import _get_user_identifier
 from pyrit.backend.services import AttackService, get_converter_service
 from pyrit.backend.services.attack_service import AttackObjectiveConflictError
@@ -2999,6 +3001,14 @@ class TestLabelsRoutes:
             assert data["labels"] == {"team": ["red"]}
             assert set(data["operators"]) == {"alice", "bob"}
             assert set(data["operations"]) == {"hunt", "scan"}
+
+    def test_get_label_options_filter_params_are_keyword_only(self) -> None:
+        """The label filters after ``source`` are keyword-only; FastAPI still binds them by name."""
+        parameters = inspect.signature(get_label_options).parameters
+
+        assert parameters["source"].kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
+        for name in ("operator", "operation", "label"):
+            assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
 
     async def test_get_label_options_rejects_unsupported_source(self, client: TestClient) -> None:
         """Test that unsupported label source types are rejected."""

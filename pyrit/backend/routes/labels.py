@@ -38,6 +38,7 @@ async def get_label_options(  # pyrit-async-suffix-exempt
         "attacks",
         description="Source type to get labels from.",
     ),
+    *,
     operator: list[Annotated[str, Field(max_length=128)]] | None = Query(
         None,
         max_length=MAX_ITEMS,
